@@ -1,0 +1,43 @@
+WITH country_sales AS (
+    SELECT
+        i.billingcountry,
+        g.name AS genre_name,
+        SUM(il.unitprice * il.quantity) AS genre_sales
+    FROM invoice i
+    JOIN invoiceline il
+        ON i.invoiceid = il.invoiceid
+    JOIN track t
+        ON il.trackid = t.trackid
+    JOIN genre g
+        ON t.genreid = g.genreid
+    GROUP BY i.billingcountry, g.name
+),
+
+country_totals AS (
+    SELECT
+        billingcountry,
+        SUM(total) AS total_sales
+    FROM invoice
+    GROUP BY billingcountry
+)
+
+SELECT
+    cs.billingcountry,
+    cs.genre_name,
+    ROUND(
+        cs.genre_sales * 100.0 /
+        ct.total_sales,
+        2
+    ) AS sales_percent,
+
+    RANK() OVER (
+        PARTITION BY cs.billingcountry
+        ORDER BY cs.genre_sales DESC
+    ) AS genre_rank
+
+FROM country_sales cs
+JOIN country_totals ct
+    ON cs.billingcountry = ct.billingcountry
+ORDER BY
+    cs.billingcountry,
+    genre_rank;

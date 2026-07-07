@@ -1,0 +1,26 @@
+--3A--
+SELECT
+    billingcountry,
+    SUM(total) AS total_sales
+FROM invoice
+GROUP BY billingcountry
+ORDER BY total_sales DESC;
+
+
+SELECT
+    billingcountry,
+    SUM(total) AS total_sales
+FROM invoice
+GROUP BY billingcountry
+ORDER BY total_sales DESC
+LIMIT 5;
+
+SELECT
+    billingcountry,
+    SUM(total) AS total_sales
+FROM invoice
+GROUP BY billingcountry
+ORDER BY total_sales ASC
+LIMIT 5;
+
+

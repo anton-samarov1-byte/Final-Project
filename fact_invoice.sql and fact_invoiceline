@@ -1,0 +1,33 @@
+DROP TABLE IF EXISTS dwh.fact_invoice;
+
+CREATE TABLE dwh.fact_invoice AS
+SELECT
+    invoiceid,
+    customerid,
+    invoicedate,
+    billingaddress,
+    billingcity,
+    billingstate,
+    billingcountry,
+    billingpostalcode,
+    total
+FROM invoice;
+
+
+
+DROP TABLE IF EXISTS dwh.fact_invoiceline;
+
+CREATE TABLE dwh.fact_invoiceline AS
+SELECT
+    invoicelineid,
+    invoiceid,
+    trackid,
+    unitprice,
+    quantity,
+    unitprice * quantity AS total_line
+FROM invoiceline;
+
+
+SELECT *
+FROM dwh.fact_invoiceline
+LIMIT 10;

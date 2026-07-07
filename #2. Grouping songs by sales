@@ -1,0 +1,22 @@
+WITH sales AS (
+    SELECT
+        t.trackid,
+        t.name,
+        COALESCE(SUM(il.quantity),0) AS sales_count
+    FROM track t
+    LEFT JOIN invoiceline il
+        ON t.trackid = il.trackid
+    GROUP BY t.trackid, t.name
+)
+
+SELECT
+    CASE
+        WHEN sales_count = 0 THEN '0'
+        WHEN sales_count BETWEEN 1 AND 5 THEN '1-5'
+        WHEN sales_count BETWEEN 6 AND 10 THEN '5-10'
+        ELSE '10+'
+    END AS sales_group,
+    COUNT(*) AS tracks_count
+FROM sales
+GROUP BY sales_group
+ORDER BY sales_group;
